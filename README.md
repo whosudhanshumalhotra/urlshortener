@@ -9,7 +9,80 @@ Features: random or custom short codes, expiry, click counts, token-protected de
     docker compose up --build     # http://localhost:8080
 Without Docker: set `DB_PASSWORD` and run `./gradlew bootRun`. Tests (no MySQL needed): `./gradlew test`.
 
-## Host it free (Render + TiDB Cloud)
+## Host it free (Render + TiDB Cloud)# 🔗 URL Shortener
+
+Turn long URLs into short, shareable links with custom aliases, expiry and click tracking. Built with Spring Boot and MySQL.
+
+**Live demo:** _add your Render link here_ (free hosting, so the first load can take about a minute)
+
+## Features
+- Random 7-character codes or your own custom alias
+- Optional expiry date
+- Click counting with atomic database updates
+- Copy and share buttons
+- Delete protected by a secret per-link token
+- URL validation and per-IP rate limiting
+- Health check, Docker support and GitHub Actions CI
+
+## Tech stack
+Java 17 · Spring Boot 4.1 · Spring Data JPA · MySQL / TiDB · HTML, CSS, JavaScript · Gradle · Docker
+
+## Architecture
+```mermaid
+flowchart LR
+    B[Browser] --> F[Rate limit filter] --> C[Controller] --> S[Service] --> R[Repository] --> D[(MySQL)]
+```
+
+## API
+| Method | Path | Description |
+|---|---|---|
+| `POST` | `/api/v1/urls/shorten` | Create a short link |
+| `GET` | `/{code}` | Redirect (302) |
+| `GET` | `/api/v1/urls/analytics/{code}` | Click stats |
+| `DELETE` | `/api/v1/urls/{code}` | Delete, needs `X-Delete-Token` header |
+
+Example request:
+```json
+{ "originalUrl": "https://example.com/long/page", "customAlias": "demo", "expiresAt": "2030-01-01T00:00:00Z" }
+```
+
+## Run locally
+With Docker:
+```bash
+cp .env.example .env    # set DB_PASSWORD
+docker compose up --build
+```
+Without Docker, start MySQL, set the `DB_PASSWORD` environment variable, then:
+```bash
+./gradlew bootRun
+```
+Open http://localhost:8080
+
+## Configuration
+| Variable | Default |
+|---|---|
+| `DB_URL` | local MySQL, database `url_shortener` |
+| `DB_USERNAME` | `root` |
+| `DB_PASSWORD` | empty |
+| `PORT` | `8080` |
+
+## Tests
+```bash
+./gradlew test
+```
+Tests use an in-memory H2 database, so MySQL is not needed.
+
+## Design decisions
+- **302 instead of 301:** browsers cache 301 redirects, which would break click counts and expiry.
+- **Random codes:** harder to guess than sequential IDs. A unique constraint prevents duplicates.
+- **Lowercase codes:** avoids clashes with case-insensitive database collations.
+
+## Future improvements
+- User accounts
+- Redis caching and shared rate limiting
+- Flyway database migrations
+- Malicious URL scanning
+
 1. Push this folder to GitHub. Never commit `.env`.
 2. On tidbcloud.com create a free Starter cluster. In its SQL editor run `CREATE DATABASE url_shortener;`. Open **Connect** and copy host, user and password.
 3. On render.com choose New > Web Service, pick the repo, runtime **Docker**, instance **Free**.
