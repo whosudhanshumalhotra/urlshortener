@@ -1,0 +1,12 @@
+:root { color-scheme: light dark; }
+body { font: 16px/1.5 system-ui, sans-serif; margin: 0; padding: 2rem 1rem; }
+main { max-width: 900px; margin: auto; }
+form { display: grid; gap: .75rem; }
+input, button { font: inherit; padding: .65rem; border-radius: 6px; border: 1px solid #8888; }
+button { background: #2563eb; color: #fff; border: 0; cursor: pointer; }
+.error { color: #dc2626; }
+.hint { opacity: .7; }
+.scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; margin-bottom: 1rem; }
+th, td { text-align: left; padding: .6rem; border-bottom: 1px solid #8884; }
+td:nth-child(2) { max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
