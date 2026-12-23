@@ -110,8 +110,8 @@ The free Render service sleeps after 15 minutes idle, so open the site a few min
 
 Table `urls`: id, original_url, short_url (unique), click_count, created_at, expires_at, delete_token.
 
-## Interview questions
-**30-second pitch:** "A Spring Boot service that turns long URLs into short ones, with aliases, expiry and click tracking. I focused on correctness under concurrency and on abuse prevention, and deployed it with Docker."
+**OVERVIEW**
+"A Spring Boot service that turns long URLs into short ones, with aliases, expiry and click tracking. I focused on correctness under concurrency and on abuse prevention, and deployed it with Docker."
 
 - **Why 302, not 301?** Browsers cache 301, so clicks would be missed and expiry ignored.
 - **Collisions?** 36^7 is about 78 billion codes. I check first, and the unique constraint catches races. A racing request currently gets a 409; a retry would be the improvement.
