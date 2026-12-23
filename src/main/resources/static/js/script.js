@@ -9,7 +9,24 @@ function el(tag, text, props = {}) {
 
 function show(text, isError, href) {
   $('message').className = isError ? 'error' : '';
-  $('message').replaceChildren(text, href ? el('a', href, { href, target: '_blank' }) : '');
+  $('message').replaceChildren(text);
+  if (!href) return;
+
+  const copy = el('button', 'Copy', { type: 'button', onclick: async () => {
+      try {
+        await navigator.clipboard.writeText(href);
+        copy.textContent = 'Copied!';
+      } catch {
+        copy.textContent = 'Copy failed';
+      }
+    } });
+  $('message').append(el('a', href, { href, target: '_blank' }), ' ', copy);
+
+  if (navigator.share) {
+    const share = el('button', 'Share', { type: 'button',
+      onclick: () => navigator.share({ url: href }).catch(() => {}) });
+    $('message').append(' ', share);
+  }
 }
 
 $('form').addEventListener('submit', async event => {
